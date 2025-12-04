@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Alteration Work Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f5fb;
+      color: #111827;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Search section */
+    .search-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    input, select {
+      font-size: 0.9rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px #2563eb11;
+    }
+
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: #4b5563;
+      white-space: nowrap;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: #4b5563;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .img-preview-wrapper {
+      margin-top: 6px;
+    }
+
+    /* Table */
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    thead {
+      background: #f9fafb;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 600;
+      color: #4b5563;
+    }
+
+    tbody tr:hover {
+      background: #f9fafb;
+    }
+
+    .img-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #e5e7eb;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    .status-pending {
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .status-progress {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .status-completed {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-delivered {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .status-cancelled {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .empty {
+      font-size: 0.85rem;
+      color: #6b7280;
+      font-style: italic;
+      padding: 6px 0;
+    }
+
+    .actions-cell .btn {
+      font-size: 0.75rem;
+      padding-inline: 10px;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      th, td {
+        padding: 8px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <h1>Alteration Work Tracker</h1>
+      <button class="btn btn-primary" id="toggleFormBtn">Add New Work</button>
+    </div>
+
+    <!-- Search -->
+    <div class="card">
+      <div class="card-title">Search by Bill Number</div>
+      <div class="search-row">
+        <input id="searchBill" type="text" placeholder="Enter bill number…" />
+        <button class="btn btn-primary" id="searchBtn">Search</button>
+        <button class="btn btn-secondary" id="clearSearchBtn">Clear</button>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="card" id="formCard" style="display:none;">
+      <div class="card-title" id="formTitle">Add New Alteration Work</div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="imageFile">Item Image (optional)</label>
+          <input id="imageFile" type="file" accept="image/*" />
+          <div class="hint">Upload photo from mobile gallery / camera.</div>
+          <div class="img-preview-wrapper">
+            <img id="imagePreview" class="img-thumb" style="display:none;" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="billNumber">Bill Number</label>
+          <input id="billNumber" type="text" placeholder="e.g. 2565" />
+        </div>
+
+        <div class="field">
+          <label for="tailorName">Tailor Name</label>
+          <input id="tailorName" type="text" placeholder="e.g. Faisal" />
+        </div>
+
+        <div class="field">
+          <label for="itemName">Item Name</label>
+          <input id="itemName" type="text" placeholder="e.g. Lehenga, Crop Top" />
+        </div>
+
+        <div class="field">
+          <label for="dateAssigned">Date Assigned</label>
+          <input id="dateAssigned" type="date" />
+        </div>
+
+        <div class="field">
+          <label for="dateDelivery">Date Delivery</label>
+          <input id="dateDelivery" type="date" />
+        </div>
+
+        <div class="field">
+          <label for="timeDelivery">Time Delivery</label>
+          <input id="timeDelivery" type="time" />
+        </div>
+
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary" id="cancelEditBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveBtn">Save</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <div class="card-title-row">
+        <div class="card-title">All Alteration Work</div>
+        <div class="filters-row">
+          <select id="statusFilter">
+            <option value="ALL">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <label class="checkbox-label">
+            <input type="checkbox" id="todayOnly" />
+            Today’s deliveries only
+          </label>
+          <button class="btn btn-secondary" id="exportBtn">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Bill Number</th>
+              <th>Tailor Name</th>
+              <th>Item Name</th>
+              <th>Date Assigned</th>
+              <th>Date Delivery</th>
+              <th>Time Delivery</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyMsg" class="empty">No alteration work added yet.</div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'alterationWorkRecords';
+
+    function loadRecords() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    let records = loadRecords();
+    let editingId = null;
+    let currentImageData = '';
+
+    const tableBody = document.getElementById('tableBody');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const formCard = document.getElementById('formCard');
+    const formTitle = document.getElementById('formTitle');
+    const toggleFormBtn = document.getElementById('toggleFormBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const exportBtn = document.getElementById('exportBtn');
+
+    const imageFileInput = document.getElementById('imageFile');
+    const imagePreview = document.getElementById('imagePreview');
+
+    const billNumberInput = document.getElementById('billNumber');
+    const tailorNameInput = document.getElementById('tailorName');
+    const itemNameInput = document.getElementById('itemName');
+    const dateAssignedInput = document.getElementById('dateAssigned');
+    const dateDeliveryInput = document.getElementById('dateDelivery');
+    const timeDeliveryInput = document.getElementById('timeDelivery');
+    const statusInput = document.getElementById('status');
+
+    const searchBillInput = document.getElementById('searchBill');
+    const searchBtn = document.getElementById('searchBtn');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+    const statusFilterSelect = document.getElementById('statusFilter');
+    const todayOnlyCheckbox = document.getElementById('todayOnly');
+
+    function updatePreview() {
+      if (currentImageData) {
+        imagePreview.src = currentImageData;
+        imagePreview.style.display = 'inline-block';
+      } else {
+        imagePreview.src = '';
+        imagePreview.style.display = 'none';
+      }
+    }
+
+    imageFileInput.addEventListener('change', () => {
+      const file = imageFileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentImageData = reader.result;
+        updatePreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function getStatusClass(status) {
+      if (status === 'In Progress') return 'status-progress';
+      if (status === 'Completed') return 'status-completed';
+      if (status === 'Delivered') return 'status-delivered';
+      if (status === 'Cancelled') return 'status-cancelled';
+      return 'status-pending';
+    }
+
+    function renderTable() {
+      const billFilter = searchBillInput.value.trim().toLowerCase();
+      const statusFilter = statusFilterSelect.value;
+      const todayOnly = todayOnlyCheckbox.checked;
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      tableBody.innerHTML = '';
+
+      let visible = records;
+
+      if (billFilter !== '') {
+        visible = visible.filter(r =>
+          (r.billNumber || '').toLowerCase().includes(billFilter)
+        );
+      }
+
+      if (statusFilter !== 'ALL') {
+        visible = visible.filter(r => (r.status || 'Pending') === statusFilter);
+      }
+
+      if (todayOnly) {
+        visible = visible.filter(r => (r.dateDelivery || '') === todayStr);
+      }
+
+      if (visible.length === 0) {
+        emptyMsg.style.display = 'block';
+        return;
+      }
+      emptyMsg.style.display = 'none';
+
+      visible
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .forEach(record => {
+          const tr = document.createElement('tr');
+
+          const imgTd = document.createElement('td');
+          const img = document.createElement('img');
+          img.className = 'img-thumb';
+          if (record.imageData) img.src = record.imageData;
+          else if (record.imageUrl) img.src = record.imageUrl;
+          imgTd.appendChild(img);
+          tr.appendChild(imgTd);
+
+          const billTd = document.createElement('td');
+          billTd.textContent = record.billNumber;
+          tr.appendChild(billTd);
+
+          const tailorTd = document.createElement('td');
+          tailorTd.textContent = record.tailorName;
+          tr.appendChild(tailorTd);
+
+          const itemTd = document.createElement('td');
+          itemTd.textContent = record.itemName;
+          tr.appendChild(itemTd);
+
+          const assignedTd = document.createElement('td');
+          assignedTd.textContent = record.dateAssigned || '-';
+          tr.appendChild(assignedTd);
+
+          const deliveryDateTd = document.createElement('td');
+          deliveryDateTd.textContent = record.dateDelivery || '-';
+          tr.appendChild(deliveryDateTd);
+
+          const deliveryTimeTd = document.createElement('td');
+          deliveryTimeTd.textContent = record.timeDelivery || '-';
+          tr.appendChild(deliveryTimeTd);
+
+          const statusTd = document.createElement('td');
+          const span = document.createElement('span');
+          span.className = 'status-badge ' + getStatusClass(record.status);
+          span.textContent = record.status || 'Pending';
+          statusTd.appendChild(span);
+          tr.appendChild(statusTd);
+
+          const actionsTd = document.createElement('td');
+          actionsTd.className = 'actions-cell';
+          const editBtn = document.createElement('button');
+          editBtn.textContent = 'Edit';
+          editBtn.className = 'btn btn-secondary';
+          editBtn.onclick = () => startEdit(record.id);
+          actionsTd.appendChild(editBtn);
+          tr.appendChild(actionsTd);
+
+          tableBody.appendChild(tr);
+        });
+    }
+
+    function clearForm() {
+      imageFileInput.value = '';
+      currentImageData = '';
+      updatePreview();
+
+      billNumberInput.value = '';
+      tailorNameInput.value = '';
+      itemNameInput.value = '';
+      dateAssignedInput.value = '';
+      dateDeliveryInput.value = '';
+      timeDeliveryInput.value = '';
+      statusInput.value = 'Pending';
+
+      editingId = null;
+      formTitle.textContent = 'Add New Alteration Work';
+      saveBtn.textContent = 'Save';
+    }
+
+    function showForm() {
+      formCard.style.display = 'block';
+    }
+
+    function hideForm() {
+      formCard.style.display = 'none';
+      clearForm();
+    }
+
+    function startEdit(id) {
+      const record = records.find(r => r.id === id);
+      if (!record) return;
+
+      editingId = id;
+      formTitle.textContent = 'Edit Alteration Work';
+      saveBtn.textContent = 'Update';
+
+      currentImageData = record.imageData || record.imageUrl || '';
+      updatePreview();
+
+      billNumberInput.value = record.billNumber || '';
+      tailorNameInput.value = record.tailorName || '';
+      itemNameInput.value = record.itemName || '';
+      dateAssignedInput.value = record.dateAssigned || '';
+      dateDeliveryInput.value = record.dateDelivery || '';
+      timeDeliveryInput.value = record.timeDelivery || '';
+      statusInput.value = record.status || 'Pending';
+
+      showForm();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    toggleFormBtn.addEventListener('click', () => {
+      if (formCard.style.display === 'none' || formCard.style.display === '') {
+        showForm();
+      } else {
+        hideForm();
+      }
+    });
+
+    cancelEditBtn.addEventListener('click', hideForm);
+
+    saveBtn.addEventListener('click', () => {
+      const billNumber = billNumberInput.value.trim();
+      const tailorName = tailorNameInput.value.trim();
+      const itemName = itemNameInput.value.trim();
+
+      if (!billNumber) { alert('Bill Number is required.'); return; }
+      if (!tailorName) { alert('Tailor Name is required.'); return; }
+      if (!itemName) { alert('Item Name is required.'); return; }
+
+      const payload = {
+        imageData: currentImageData || '',
+        billNumber,
+        tailorName,
+        itemName,
+        dateAssigned: dateAssignedInput.value,
+        dateDelivery: dateDeliveryInput.value,
+        timeDelivery: timeDeliveryInput.value,
+        status: statusInput.value
+      };
+
+      if (editingId) {
+        records = records.map(r => r.id === editingId ? { ...r, ...payload } : r);
+      } else {
+        records.push({
+          id: Date.now().toString(),
+          createdAt: Date.now(),
+          ...payload
+        });
+      }
+
+      saveRecords(records);
+      renderTable();
+      hideForm();
+    });
+
+    searchBtn.addEventListener('click', renderTable);
+    clearSearchBtn.addEventListener('click', () => {
+      searchBillInput.value = '';
+      renderTable();
+    });
+    searchBillInput.addEventListener('keypress', e => {
+      if (e.key === 'Enter') renderTable();
+    });
+
+    statusFilterSelect.addEventListener('change', renderTable);
+    todayOnlyCheckbox.addEventListener('change', renderTable);
+
+    function exportCSV() {
+      if (!records.length) {
+        alert('No records to export.');
+        return;
+      }
+
+      const header = [
+        'Bill Number',
+        'Tailor Name',
+        'Item Name',
+        'Date Assigned',
+        'Date Delivery',
+        'Time Delivery',
+        'Status'
+      ];
+
+      const rows = records.map(r => [
+        r.billNumber || '',
+        r.tailorName || '',
+        r.itemName || '',
+        r.dateAssigned || '',
+        r.dateDelivery || '',
+        r.timeDelivery || '',
+        r.status || ''
+      ]);
+
+      const csv = [header, ...rows]
+        .map(row =>
+          row.map(field =>
+            `"${String(field).replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`
+          ).join(',')
+        )
+        .join('\r\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const now = new Date();
+      a.href = url;
+      a.download = 'alteration_work_' + now.toISOString().slice(0,10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    exportBtn.addEventListener('click', exportCSV);
+
+    renderTable();
+  </script>
+</body>
+</html>
